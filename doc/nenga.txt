@@ -1,0 +1,189 @@
+*nenga.txt*	A New Year's card in one long line of text
+
+Author:  kis9a
+License: MIT
+
+CONTENTS						*nenga-contents*
+
+	1. Introduction			|nenga-introduction|
+	2. Command			|nenga-command|
+	3. Keys				|nenga-keys|
+	4. Options			|nenga-options|
+	5. The card			|nenga-card|
+	6. Highlights			|nenga-highlights|
+	7. Functions			|nenga-functions|
+	8. Privacy			|nenga-privacy|
+	9. Limitations			|nenga-limitations|
+
+==============================================================================
+1. INTRODUCTION						*nenga* *nenga-introduction*
+
+A nenga is a Japanese New Year's card.  This one is a buffer with a single
+line and no line breaks.  The plugin changes the width of the window and
+nothing else.  At one width the wrapped line comes together as a picture: the
+number of the year, made of the animal of that year.
+
+The card needs a terminal of at least 74x14 (Japanese) or 78x17 (English),
+two or three rows more with |g:nenga_message|.  It says so if there is not
+enough room.  In a terminal narrower than about 90 columns the window starts
+narrow and grows; otherwise it starts wide and shrinks.
+
+Requirements: Vim 9.0 or Neovim 0.9, 'encoding' set to utf-8.
+
+==============================================================================
+2. COMMAND						*nenga-command*
+
+							*:Nenga*
+:Nenga [year] [lang]	Open the card in a new tab page.
+
+			{year} is 1 to 9999.  Without it, the card is for this
+			year in January, and for the next year from February
+			to December.
+
+			{lang} is "ja" or "en".  Without it: |g:nenga_lang|.
+
+			The arguments can be in any order.
+
+To see it without opening an editor first: >
+	vim +Nenga
+<
+==============================================================================
+3. KEYS							*nenga-keys*
+
+These work only in the window with the card.
+
+	<	two columns narrower
+	>	two columns wider
+	<Space>	once more from the start
+	s	save the card to a file for someone else, see |nenga-file|
+	q	close the card
+
+Leaving the card in any other way (|:quit|, |gt|, opening another file or a
+help window) closes it too.
+
+==============================================================================
+4. OPTIONS						*nenga-options*
+
+g:nenga_lang						*g:nenga_lang*
+	"ja" or "en".
+	Default: "ja" if |v:lang| starts with "ja", otherwise "en".
+
+g:nenga_message						*g:nenga_message*
+	A name or a few words, drawn below the picture.  "\n" starts a new
+	row.  There is room for two rows; what does not fit is cut and ends in
+	"...".
+	Default: "" (no message) >
+	let g:nenga_message = "To Alice\nSee you in spring"
+<
+g:nenga_dir						*g:nenga_dir*
+	The folder in which the s key writes the file.  It has to exist.
+	Default: "" (the current folder when the card was opened) >
+	let g:nenga_dir = '~/Desktop'
+<
+g:nenga_animals						*g:nenga_animals*
+	Other names for the animals.  For the English card, 2 to 8 letters;
+	for the Japanese card, one full-width character.
+	Default: {} >
+	let g:nenga_animals = {'sheep': 'goat', '未': '羊'}
+<	The keys are rat, ox, tiger, rabbit, dragon, snake, horse, sheep,
+	monkey, rooster, dog, pig, and 子 丑 寅 卯 辰 巳 午 未 申 酉 戌 亥.
+
+g:nenga_era						*g:nenga_era*
+	The Japanese era after Reiwa, once there is one: its name and its
+	first year.  See |nenga-era|.
+	Default: [] >
+	let g:nenga_era = ['新元', 2040]
+<
+==============================================================================
+5. THE CARD						*nenga-card*
+
+One animal of last year is still there, the last one of the picture.
+
+							*nenga-sheep*
+The word 羊 is both "sheep" and "goat", and in English the year is called
+either.  This plugin says "sheep", because in Japanese 羊 is a sheep.  Use
+|g:nenga_animals| to change that, or to have a cat, a buffalo or a boar.
+
+The animal changes on 1 January here, as it does in Japan.  Where the lunar
+calendar is followed it changes with the lunar new year, in January or
+February.
+
+							*nenga-era*
+The Japanese card has the name of the year in the Japanese calendar, as it is
+on New Year's Day: 2019 began as 平成三十一年, and became 令和元年 in May.
+Nobody knows when Reiwa will end.  Years to come are counted on as Reiwa, up
+to its 99th year (2117), until you set |g:nenga_era|.  After that, and before
+1873, when Japan did not use the Gregorian calendar yet, the card has the
+digits of the year instead: 二一一八年.
+
+							*nenga-file*
+The s key writes nenga-{year}.txt, or nenga-{year}-2.txt and so on when there
+is another file already, up to 99.  The same card is saved only once.  Two
+editors that save at the very same moment could still pick the same name.
+The file has two lines: how to open it, and the card, with
+|g:nenga_message|.  It can be read in Vim or Neovim without this plugin: >
+	vim --clean nenga-2027.txt
+	:74vs
+<The Japanese card needs ":70vs".  |--clean| matters, because 'number',
+'signcolumn', 'foldcolumn', 'linebreak', 'breakindent', 'showbreak' and
+'nowrap' all spoil the picture.  In a terminal of less than 76 columns (72 for
+the Japanese card) the window cannot get wide enough and the rows do not line
+up.  Or open it in one go: >
+	vim --clean +74vs nenga-2027.txt
+<
+==============================================================================
+6. HIGHLIGHTS						*nenga-highlights*
+
+Set these in your vimrc or color scheme to change the colors.
+
+	NengaPaper	the paper, and the picture on it	*hl-NengaPaper*
+	NengaMargin	around the paper			*hl-NengaMargin*
+	NengaAccent	the greeting				*hl-NengaAccent*
+	NengaSmall	the name of the year, the numbers	*hl-NengaSmall*
+	NengaMessage	|g:nenga_message|			*hl-NengaMessage*
+
+==============================================================================
+7. FUNCTIONS						*nenga-functions*
+
+nenga#open([{year}] [, {lang}])				*nenga#open()*
+	What |:Nenga| does.  Returns a Dictionary with "ok" (0 or 1) and
+	"error" (a message).
+
+nenga#close()						*nenga#close()*
+	Close the card.  Does nothing if there is none.
+
+All other functions, and g:nenga_test, are internal.
+
+==============================================================================
+8. PRIVACY						*nenga-privacy*
+
+The plugin does not use the network or start programs.  It writes one new file
+when you press s.  It reads that file back to be sure, and files with the same
+name and size, to see if the card is there already.  Nothing else is read.
+
+==============================================================================
+9. LIMITATIONS						*nenga-limitations*
+
+- While the card is open, some global options are different ('equalalways',
+  'winwidth', 'winheight', 'winminwidth', 'winminheight', 'ruler', 'showcmd',
+  'display', 'tabline'; if needed 'laststatus', 'cmdheight', 'winbar',
+  'showtabpanel'; and 't_ve' or 'guicursor' to hide the cursor).  In Vim so
+  are the highlight groups VertSplit, EndOfBuffer and NonText.  There are autocommands in the
+  group "nenga_card", because leaving the card has to be noticed.  All of it is
+  put back when the card closes, with the sizes and views of the windows.
+- If the size of the terminal changes while the card is open, the sizes of
+  your other windows are left to Vim.
+- Emoji: joined emoji (families) are drawn one by one, and without skin tone,
+  since terminals do not agree on how wide they are.
+- 'ambiwidth' has to match your terminal, as always.
+- In the file of the s key, the second row of a message can be a little off for
+  the reader if the first one has flags or other characters that Vim and
+  Neovim give different widths, or if you use |setcellwidths()|.  The picture
+  is not affected.  Text like "vim: name" in a message can be taken for a
+  |modeline|.
+- |:noautocmd| or 'eventignore' can keep the card from noticing that you left
+  it.  Go back to it and press q.
+- Not tested: gVim, MacVim, Windows, and graphical clients of Neovim.
+
+==============================================================================
+vim:tw=78:ts=8:noet:ft=help:norl:

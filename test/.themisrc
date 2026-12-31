@@ -1,0 +1,14 @@
+scriptencoding utf-8
+set encoding=utf-8 nomore
+let s:root = fnamemodify(expand('<sfile>:p:h:h'), ':p')
+execute 'set runtimepath^=' . fnameescape(s:root)
+runtime plugin/nenga.vim
+
+function! NengaTestReset() abort
+  call nenga#close()
+  for l:name in filter(keys(g:), 'v:val =~# "^nenga_"')
+    execute 'unlet g:' . l:name
+  endfor
+  let g:nenga_test = {'now': 1798000000}      " 2026-12-23
+  set ambiwidth=single
+endfunction
